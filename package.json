@@ -55,6 +55,14 @@
     "unicode-animations": "^1.0.3",
     "zod": "^4.3.6"
   },
+  "trustedDependencies": [
+    "esbuild",
+    "fsevents",
+    "msw",
+    "sharp",
+    "unicode-animations",
+    "unrs-resolver"
+  ],
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
