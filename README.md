@@ -31,12 +31,13 @@ Finance OS is built around the core primitives of personal finance, giving you a
 - **UI:** Tailwind CSS v4, Base UI, Radix UI
 - **Visualization:** Recharts, Number Flow
 - **Motion:** Framer Motion, GSAP
+- **Package Manager:** Bun 1.5
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js 20+
+- Bun 1.5+
 - PostgreSQL database (Supabase recommended)
 - Google Cloud project (for OAuth)
 
@@ -44,19 +45,19 @@ Finance OS is built around the core primitives of personal finance, giving you a
 
 ```bash
 # Install dependencies
-npm install
+bun install
 
 # Set up your environment (requires DATABASE_URL, BETTER_AUTH_SECRET, Google OAuth)
 # See the repository for exact keys required.
 
 # Push the schema to your database
-npx drizzle-kit push
+bunx drizzle-kit push
 
 # (Optional) Seed the database with sample data
-npx tsx db/seed.ts
+bun db/seed.ts
 
 # Start development server
-npm run dev
+bun run dev
 ```
 
 Visit `http://localhost:3000` to see your dashboard.
