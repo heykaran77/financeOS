@@ -11,7 +11,6 @@ import { Controller, useForm } from 'react-hook-form';
 import { Field, FieldGroup, FieldLabel } from '../ui/field';
 import { Input } from '../ui/input';
 import { Button } from '../ui/button';
-import Spinner from '../common/unicodeSpinner';
 import { authClient } from '@/lib/auth-client';
 import { toastManager } from '../ui/toast';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -128,12 +127,8 @@ export default function ResetPasswordForm({
           }}
         />
         <Field>
-          <Button disabled={resetPending} type="submit" className="flex w-full">
-            {resetPending ? (
-              <Spinner name="diagswipe">Resetting</Spinner>
-            ) : (
-              'Reset Password'
-            )}
+          <Button loading={resetPending} type="submit" className="flex w-full">
+            Reset Password
           </Button>
         </Field>
       </FieldGroup>

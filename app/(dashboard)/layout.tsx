@@ -5,8 +5,7 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { KbdGroup } from '@/components/ui/kbd';
-import { Command, Plus } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Command } from 'lucide-react';
 import { Tooltip, TooltipPopup, TooltipTrigger } from '@/components/ui/tooltip';
 import { GlobalSearch } from '@/components/common/global-search';
 import { ProgressiveBlur } from '@/components/ui/progressive-blur';

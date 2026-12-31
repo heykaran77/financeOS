@@ -217,11 +217,7 @@ type StrokeVariant = 'solid' | 'dashed' | 'animated-dashed';
  * OS "reduce motion" preference falls back to automatically.
  */
 type LineAnimationType =
-  | 'none'
-  | 'left-to-right'
-  | 'right-to-left'
-  | 'center-out'
-  | 'edges-in';
+  'none' | 'left-to-right' | 'right-to-left' | 'center-out' | 'edges-in';
 type RevealAnimationType = Exclude<LineAnimationType, 'none'>;
 
 // ─────────────────────────────────────────────────────────────────────────────

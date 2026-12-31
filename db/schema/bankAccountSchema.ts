@@ -57,5 +57,10 @@ export const bankAccountRelations = relations(bankAccount, ({ one, many }) => ({
     fields: [bankAccount.userId],
     references: [user.id],
   }),
-  transactions: many(transaction),
+  transactions: many(transaction, {
+    relationName: 'transactionSourceAccount',
+  }),
+  incomingTransfers: many(transaction, {
+    relationName: 'transactionDestinationAccount',
+  }),
 }));

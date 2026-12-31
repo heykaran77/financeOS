@@ -10,15 +10,8 @@ import {
 } from '@/components/evilcharts/charts/pie-chart';
 import { ChartConfig } from '@/components/evilcharts/ui/chart';
 
-// Converts a display name to a CSS-safe slug for use in CSS custom properties
-function sanitizeKey(name: string) {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '');
-}
-
 type CategorySpendsData = {
+  id: string;
   category: string;
   color: string | null;
   amount: number;
@@ -34,8 +27,7 @@ export function CategorySpendsChart({
   const chartConfig = useMemo(() => {
     const config: ChartConfig = {};
     data.forEach((item) => {
-      const key = sanitizeKey(item.category);
-      config[key] = {
+      config[item.id] = {
         label: item.category,
         colors: {
           light: [item.color || '#3b82f6'],
@@ -48,9 +40,8 @@ export function CategorySpendsChart({
 
   const chartData = useMemo(() => {
     return data.map((item) => ({
-      name: sanitizeKey(item.category),
+      name: item.id,
       value: item.amount,
-      fill: `var(--color-${sanitizeKey(item.category)}-0)`,
     }));
   }, [data]);
 

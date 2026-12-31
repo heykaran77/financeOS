@@ -11,8 +11,7 @@ import { eq, and } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 
 export type RecurringActionResult =
-  | { success: true; message: string }
-  | { success: false; message: string };
+  { success: true; message: string } | { success: false; message: string };
 
 // ─── Create Recurring Transaction ───────────────────────────────
 
@@ -58,8 +57,8 @@ export async function createRecurringTransaction(
       success: true,
       message: `Recurring ${type} "${description}" created`,
     };
-  } catch {
-    console.error('[createRecurringTransaction]');
+  } catch (error) {
+    console.error('[createRecurringTransaction]', error);
     return {
       success: false,
       message: 'Failed to create recurring transaction',
@@ -104,8 +103,8 @@ export async function toggleRecurringTransaction(
       success: true,
       message: existing.isActive ? 'Paused' : 'Resumed',
     };
-  } catch {
-    console.error('[toggleRecurringTransaction]');
+  } catch (error) {
+    console.error('[toggleRecurringTransaction]', error);
     return {
       success: false,
       message: 'Failed to update recurring transaction',
@@ -146,8 +145,8 @@ export async function deleteRecurringTransaction(
     revalidatePath('/dashboard');
 
     return { success: true, message: 'Recurring transaction deleted' };
-  } catch {
-    console.error('[deleteRecurringTransaction]');
+  } catch (error) {
+    console.error('[deleteRecurringTransaction]', error);
     return {
       success: false,
       message: 'Failed to delete recurring transaction',

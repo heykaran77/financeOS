@@ -48,6 +48,8 @@ const CardSkeleton = () => (
   </CardFrame>
 );
 
+export const metadata = { title: 'Dashboard | Finance OS' };
+
 export default async function DashboardPage() {
   const user = await getAuthenticatedUser();
 

@@ -11,8 +11,7 @@ import { eq, and } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 
 export type AccountActionResult =
-  | { success: true; message: string }
-  | { success: false; message: string };
+  { success: true; message: string } | { success: false; message: string };
 
 // ─── Create Account ─────────────────────────────────────────────
 
@@ -46,8 +45,8 @@ export async function createAccount(
     revalidatePath('/transactions');
 
     return { success: true, message: `${name} account created successfully` };
-  } catch {
-    console.error('[createAccount]');
+  } catch (error) {
+    console.error('[createAccount]', error);
     return { success: false, message: 'Failed to create account' };
   }
 }
@@ -83,8 +82,8 @@ export async function archiveAccount(
     revalidatePath('/dashboard');
 
     return { success: true, message: 'Account archived' };
-  } catch {
-    console.error('[archiveAccount]');
+  } catch (error) {
+    console.error('[archiveAccount]', error);
     return { success: false, message: 'Failed to archive account' };
   }
 }
@@ -105,7 +104,7 @@ export async function updateAccount(
 
   try {
     const user = await getAuthenticatedUser();
-    const { name, type, balance, currency, color, icon } = parsed.data;
+    const { name, type, currency, color, icon } = parsed.data;
 
     const [existing] = await db
       .select({ id: bankAccount.id })
@@ -119,12 +118,14 @@ export async function updateAccount(
       return { success: false, message: 'Account not found' };
     }
 
+    // Balance is intentionally omitted: it is derived from transaction history
+    // and must not be overwritten by an edit form, or the ledger decouples
+    // from recorded transactions.
     await db
       .update(bankAccount)
       .set({
         name,
         type,
-        balance: balance.toFixed(2),
         currency: currency || 'INR',
         color: color || null,
         icon: icon || null,
@@ -138,8 +139,8 @@ export async function updateAccount(
     revalidatePath('/transactions');
 
     return { success: true, message: 'Account updated successfully' };
-  } catch {
-    console.error('[updateAccount]');
+  } catch (error) {
+    console.error('[updateAccount]', error);
     return { success: false, message: 'Failed to update account' };
   }
 }

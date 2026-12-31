@@ -12,8 +12,6 @@ export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL!,
   emailVerification: {
     sendVerificationEmail: async ({ user, url }) => {
-      console.log('Generating verification email for:', user.name, user.email);
-      console.log('Verification URL:', url);
       const emailHTML = await render(
         VerificationEmail({ userName: user.name, verificationUrl: url }),
       );

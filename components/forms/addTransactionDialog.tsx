@@ -12,7 +12,6 @@ import {
   TrendingUpIcon,
   TrendingDownIcon,
   FileSpreadsheetIcon,
-  InfoIcon,
   AlertTriangleIcon,
   Clock,
 } from 'lucide-react';
@@ -42,7 +41,6 @@ import {
 import { Popover, PopoverTrigger, PopoverPopup } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { toastManager } from '@/components/ui/toast';
-import Spinner from '@/components/common/unicodeSpinner';
 import { cn } from '@/lib/utils';
 
 import {
@@ -636,7 +634,7 @@ function ManualTransactionForm({
         </DialogClose>
         <Button
           type="submit"
-          disabled={isPending}
+          loading={isPending}
           className={cn(
             'min-w-28 transition-all',
             selectedType === 'expense' &&
@@ -647,11 +645,7 @@ function ManualTransactionForm({
               'border-none bg-blue-500 text-white hover:bg-blue-600',
           )}
         >
-          {isPending ? (
-            <Spinner name="diagswipe">Saving…</Spinner>
-          ) : (
-            `Add ${TYPE_CONFIG[selectedType].label}`
-          )}
+          {`Add ${TYPE_CONFIG[selectedType].label}`}
         </Button>
       </div>
     </form>

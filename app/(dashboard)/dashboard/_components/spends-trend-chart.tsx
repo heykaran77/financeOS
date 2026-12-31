@@ -38,10 +38,6 @@ export function SpendsTrendChart({
   dataPromise: Promise<SpendData>;
 }) {
   const data = use(dataPromise);
-  const total = useMemo(
-    () => data.reduce((acc, curr) => acc + curr.amount, 0),
-    [data],
-  );
 
   const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
@@ -255,19 +251,27 @@ const HoverTraceBarShape = (props: HoverTraceBarShapeProps) => {
 
 export function SpendsTrendChartSkeleton() {
   return (
-    <CardFrame className="flex h-full flex-col gap-4 p-6">
-      <div className="flex flex-col gap-1">
-        <Skeleton className="h-4 w-48" />
-        <Skeleton className="mt-1 h-8 w-32" />
-      </div>
-      <div className="flex h-[200px] w-full items-end justify-between gap-2">
-        {[40, 60, 30, 80, 50, 70, 90, 45, 65, 85, 55, 75].map((h, i) => (
-          <Skeleton
-            key={i}
-            className="w-full rounded-t-sm"
-            style={{ height: `${h}%` }}
-          />
-        ))}
+    <CardFrame className="flex h-full flex-col gap-3 p-4 sm:gap-4 sm:p-6">
+      <h3 className="font-advercase-regular text-lg text-emerald-400">
+        Monthly spends
+      </h3>
+      <div className="flex min-h-[200px] flex-1 flex-col">
+        <div className="mb-4 flex items-end justify-between">
+          <Skeleton className="h-8 w-32" />
+          <div className="space-y-1 text-right">
+            <Skeleton className="ml-auto h-3 w-12" />
+            <Skeleton className="ml-auto h-4 w-16" />
+          </div>
+        </div>
+        <div className="flex min-h-[150px] flex-1 items-end justify-between gap-2 sm:min-h-[200px]">
+          {[40, 60, 30, 80, 50, 70, 90, 45, 65, 85, 55, 75].map((h, i) => (
+            <Skeleton
+              key={i}
+              className="w-full rounded-t-sm"
+              style={{ height: `${h}%` }}
+            />
+          ))}
+        </div>
       </div>
     </CardFrame>
   );

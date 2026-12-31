@@ -37,6 +37,8 @@ function GoalsGridSkeleton() {
   );
 }
 
+export const metadata = { title: 'Goals | Finance OS' };
+
 export default async function GoalsPage() {
   const user = await getAuthenticatedUser();
   const goalsPromise = getAllGoals(user.id);

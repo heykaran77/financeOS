@@ -15,6 +15,13 @@
       "when": 1780043991661,
       "tag": "0001_wonderful_bloodscream",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798737500339,
+      "tag": "0002_deep_professor_monster",
+      "breakpoints": true
     }
   ]
 }

@@ -19,7 +19,7 @@ export async function UpcomingPaymentsCard({
         Upcoming payments
       </h3>
 
-      <div className="mt-3 flex-1 overflow-y-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="mt-3 flex-1 [scrollbar-width:none] overflow-y-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         <UpcomingPaymentsTable data={payments} />
       </div>
     </CardFrame>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BankAccountRow } from '@/lib/queries/account.queries';
 import { AnimatedNumber as NumberFlow } from '@/components/ui/animated-number';
@@ -16,10 +16,14 @@ export function AccountCardStack({
   const [cards, setCards] = useState(accounts);
   const [isHovered, setIsHovered] = useState(false);
 
-  useEffect(() => {
-    // Re-sync local state when new accounts data comes in from the server
+  // Re-sync the local (reorderable) copy when fresh server data arrives,
+  // adjusting state during render instead of in an effect to avoid the
+  // cascading-render warning. See https://react.dev/learn/you-might-not-need-an-effect
+  const [prevAccounts, setPrevAccounts] = useState(accounts);
+  if (prevAccounts !== accounts) {
+    setPrevAccounts(accounts);
     setCards(accounts);
-  }, [accounts]);
+  }
 
   const moveToEnd = () => {
     setCards((prevCards) => {

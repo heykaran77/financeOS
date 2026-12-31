@@ -11,7 +11,6 @@ import { Input } from '../ui/input';
 import { cn } from '@/lib/utils';
 import { Button } from '../ui/button';
 import { useTransition } from 'react';
-import Spinner from '../common/unicodeSpinner';
 import Link from 'next/link';
 import { authClient } from '@/lib/auth-client';
 import { toastManager } from '../ui/toast';
@@ -106,12 +105,8 @@ export default function ForgotPasswordForm({
           }}
         />
         <Field>
-          <Button disabled={loading} type="submit" className="flex w-full">
-            {loading ? (
-              <Spinner name="diagswipe">Sending</Spinner>
-            ) : (
-              'Send Reset Mail'
-            )}
+          <Button loading={loading} type="submit" className="flex w-full">
+            Send Reset Mail
           </Button>
           <FieldDescription className="text-center">
             Remembered your password?{' '}

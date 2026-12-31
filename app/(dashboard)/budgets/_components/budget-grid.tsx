@@ -3,7 +3,6 @@
 import { use, useState } from 'react';
 import { BudgetCard } from './budget-card';
 import { CreateBudgetDialog } from '@/components/common/quick-actions/create-budget-dialog';
-import { CreateCategoryDialog } from '@/components/common/quick-actions/create-category-dialog';
 import {
   Empty,
   EmptyContent,
@@ -13,7 +12,7 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { Button } from '@/components/ui/button';
-import { Plus, PiggyBank, FolderPlus } from 'lucide-react';
+import { Plus, PiggyBank } from 'lucide-react';
 import type { BudgetItem, CategoryItem } from '@/lib/queries/budget.queries';
 
 interface BudgetGridProps {
@@ -29,7 +28,6 @@ export function BudgetGrid({
   const categories = use(categoriesPromise);
 
   const [createOpen, setCreateOpen] = useState(false);
-  const [createCategoryOpen, setCreateCategoryOpen] = useState(false);
 
   if (budgets.length === 0) {
     return (

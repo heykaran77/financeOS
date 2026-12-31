@@ -6,7 +6,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { format } from 'date-fns';
 import {
   CalendarIcon,
-  PlusIcon,
   RepeatIcon,
   TrendingUpIcon,
   TrendingDownIcon,

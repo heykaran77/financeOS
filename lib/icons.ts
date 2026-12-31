@@ -24,7 +24,6 @@ import {
   Smile,
   Truck,
   Wrench,
-  CoinsIcon,
   BadgeDollarSign,
   Landmark,
   Wallet,

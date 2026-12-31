@@ -33,6 +33,10 @@ export const transaction = pgTable(
     bankAccountId: text('bank_account_id').references(() => bankAccount.id, {
       onDelete: 'set null',
     }),
+    transferToAccountId: text('transfer_to_account_id').references(
+      () => bankAccount.id,
+      { onDelete: 'set null' },
+    ),
     categoryId: text('category_id').references(() => category.id, {
       onDelete: 'set null',
     }),
@@ -62,6 +66,7 @@ export const transaction = pgTable(
     index('transaction_userId_idx').on(table.userId),
     index('transaction_userId_date_idx').on(table.userId, table.date),
     index('transaction_bankAccountId_idx').on(table.bankAccountId),
+    index('transaction_transferToAccountId_idx').on(table.transferToAccountId),
     index('transaction_categoryId_idx').on(table.categoryId),
     index('transaction_goalId_idx').on(table.goalId),
     check(
@@ -69,6 +74,23 @@ export const transaction = pgTable(
       sql`${table.type} IN ('expense', 'income', 'transfer')`,
     ),
     check('transaction_amount_positive', sql`${table.amount} > 0`),
+    // An account-to-account transfer must name a destination account; a
+    // goal-funding transfer names a goal instead. Non-transfers name neither.
+    check(
+      'transaction_transfer_destination_check',
+      sql`
+        (${table.type} = 'transfer')
+        OR (${table.transferToAccountId} IS NULL)
+      `,
+    ),
+    check(
+      'transaction_transfer_target_check',
+      sql`
+        ${table.type} != 'transfer'
+        OR ${table.transferToAccountId} IS NOT NULL
+        OR ${table.goalId} IS NOT NULL
+      `,
+    ),
   ],
 );
 
@@ -82,6 +104,12 @@ export const transactionRelations = relations(transaction, ({ one, many }) => ({
   bankAccount: one(bankAccount, {
     fields: [transaction.bankAccountId],
     references: [bankAccount.id],
+    relationName: 'transactionSourceAccount',
+  }),
+  transferToAccount: one(bankAccount, {
+    fields: [transaction.transferToAccountId],
+    references: [bankAccount.id],
+    relationName: 'transactionDestinationAccount',
   }),
   category: one(category, {
     fields: [transaction.categoryId],

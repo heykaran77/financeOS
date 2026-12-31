@@ -5,6 +5,7 @@ import {
   timestamp,
   boolean,
   index,
+  uniqueIndex,
   check,
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
@@ -35,6 +36,11 @@ export const category = pgTable(
   },
   (table) => [
     index('category_userId_idx').on(table.userId),
+    uniqueIndex('category_userId_name_type_unique').on(
+      table.userId,
+      table.name,
+      table.type,
+    ),
     check('category_type_check', sql`${table.type} IN ('expense', 'income')`),
   ],
 );

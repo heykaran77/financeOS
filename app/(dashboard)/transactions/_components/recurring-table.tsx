@@ -44,7 +44,6 @@ import {
 } from '@/components/ui/menu';
 import { NumberFlowCurrency } from '@/components/common/number-flow-currency';
 import type { RecurringTransactionRow } from '@/lib/queries/recurring.queries';
-import { CATEGORY_ICONS } from '@/lib/icons';
 import { useTransition } from 'react';
 import {
   toggleRecurringTransaction,
