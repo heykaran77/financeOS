@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils';
+
 interface SectionHeadingProps {
   className?: string;
   heading: string;
@@ -10,7 +12,7 @@ export default function SectionHeading({
   subHeading,
 }: SectionHeadingProps) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className={cn('flex flex-col gap-2', className)}>
       <h1 className="font-advercase-regular text-2xl tracking-tight text-emerald-400 md:text-3xl">
         {heading}
       </h1>

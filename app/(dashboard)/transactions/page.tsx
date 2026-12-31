@@ -9,6 +9,8 @@ import { RecurringList } from './_components/recurring-list';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@/components/ui/tabs';
 import { getBankAccounts, getCategories } from '@/lib/queries/account.queries';
 
+export const metadata = { title: 'Transactions | Finance OS' };
+
 export default async function TransactionsPage() {
   const user = await getAuthenticatedUser();
 

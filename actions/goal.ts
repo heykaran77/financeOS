@@ -2,7 +2,7 @@
 
 import { db } from '@/db';
 import { goal, bankAccount, transaction } from '@/db/schema/schema';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { getAuthenticatedUser } from '@/lib/auth.server';
 
@@ -135,7 +135,7 @@ export async function addFundsToGoal(
 
       // 2. Fetch the bank account
       const existingAccount = await tx
-        .select({ balance: bankAccount.balance })
+        .select({ balance: bankAccount.balance, type: bankAccount.type })
         .from(bankAccount)
         .where(
           and(
@@ -149,11 +149,19 @@ export async function addFundsToGoal(
         throw new Error('Bank account not found');
       }
 
-      // 3. Deduct from bank account
-      const newBalance = parseFloat(existingAccount[0].balance) - numAmount;
+      // Credit cards can't fund goals, and non-credit accounts must have
+      // enough balance to cover the transfer.
+      if (existingAccount[0].type === 'credit_card') {
+        throw new Error('Cannot fund a goal from a credit card account');
+      }
+      if (parseFloat(existingAccount[0].balance) < numAmount) {
+        throw new Error('Insufficient balance');
+      }
+
+      // 3. Deduct from bank account (atomic SQL)
       await tx
         .update(bankAccount)
-        .set({ balance: newBalance.toFixed(2) })
+        .set({ balance: sql`${bankAccount.balance} - ${numAmount.toFixed(2)}` })
         .where(
           and(
             eq(bankAccount.id, bankAccountId),
@@ -194,13 +202,17 @@ export async function addFundsToGoal(
     return { success: true, message: 'Funds added successfully' };
   } catch (error) {
     const err = error as Error;
+    const known = [
+      'Goal not found',
+      'Bank account not found',
+      'Insufficient balance',
+      'Cannot fund a goal from a credit card account',
+    ];
     return {
       success: false,
-      message:
-        err.message === 'Goal not found' ||
-        err.message === 'Bank account not found'
-          ? err.message
-          : 'Failed to add funds to goal',
+      message: known.includes(err.message)
+        ? err.message
+        : 'Failed to add funds to goal',
     };
   }
 }

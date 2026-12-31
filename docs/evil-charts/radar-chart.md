@@ -1920,8 +1920,8 @@ export function EvilExampleRadarChart() {
 ### Glowing Radars
 
 <ComponentPreview className="mb-0" title="<Radar isGlowing />" name="ex-glowing-radar-chart"  />
->  
-  
+>
+
     Add a subtle glow effect to a radar by setting `isGlowing` on its `<Radar />`. Each radar controls its own glow independently.
 
 ## API Reference

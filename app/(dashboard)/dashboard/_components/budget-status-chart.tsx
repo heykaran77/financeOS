@@ -8,16 +8,7 @@ import {
   Tooltip,
   Legend,
 } from '@/components/evilcharts/charts/radial-chart';
-import { PolarAngleAxis } from 'recharts';
 import { ChartConfig } from '@/components/evilcharts/ui/chart';
-
-// Converts a display name to a CSS-safe slug for use in CSS custom properties
-function sanitizeKey(name: string) {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '');
-}
 
 type BudgetData = {
   id: string;
@@ -41,8 +32,7 @@ export function BudgetStatusChart({
   const chartConfig = useMemo(() => {
     const config: ChartConfig = {};
     activeData.forEach((budget) => {
-      const key = sanitizeKey(budget.category);
-      config[key] = {
+      config[budget.id] = {
         label: `${budget.category} (${Math.round(budget.progress)}%)`,
         colors: {
           light: [budget.color || '#10b981'],
@@ -54,12 +44,10 @@ export function BudgetStatusChart({
   }, [activeData]);
 
   const chartData = useMemo(() => {
-    const realData = activeData.map((b) => ({
-      name: sanitizeKey(b.category),
+    return activeData.map((b) => ({
+      name: b.id,
       value: Math.round(Math.min(b.progress, 100)),
-      fill: `var(--color-${sanitizeKey(b.category)}-0)`,
     }));
-    return realData;
   }, [activeData]);
 
   return (
@@ -82,16 +70,11 @@ export function BudgetStatusChart({
             data={chartData}
             config={chartConfig}
             className="h-full w-full"
+            variant="full"
             innerRadius="50%"
             outerRadius="100%"
             nameKey="name"
           >
-            <PolarAngleAxis
-              type="number"
-              domain={[0, 100]}
-              angleAxisId={0}
-              tick={false}
-            />
             <Tooltip />
             <Legend isClickable />
             <RadialBar dataKey="value" showBackground isClickable />

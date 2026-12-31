@@ -6,7 +6,9 @@ import {
   numeric,
   date,
   index,
+  check,
 } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
 import { user } from './authSchema';
 import { transaction } from './transactionSchema';
 
@@ -41,7 +43,15 @@ export const goal = pgTable(
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [index('goal_userId_idx').on(table.userId)],
+  (table) => [
+    index('goal_userId_idx').on(table.userId),
+    check(
+      'goal_status_check',
+      sql`${table.status} IN ('in_progress', 'completed', 'paused')`,
+    ),
+    check('goal_target_amount_positive', sql`${table.targetAmount} > 0`),
+    check('goal_current_amount_non_negative', sql`${table.currentAmount} >= 0`),
+  ],
 );
 
 export const goalRelations = relations(goal, ({ one, many }) => ({

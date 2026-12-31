@@ -84,6 +84,7 @@ export async function updateBudget(budgetId: string, formData: FormData) {
     revalidatePath('/dashboard');
     return { success: true, message: 'Budget updated successfully' };
   } catch (error) {
+    console.error('[updateBudget]', error);
     return { success: false, message: 'Failed to update budget' };
   }
 }
@@ -100,6 +101,7 @@ export async function deleteBudget(budgetId: string) {
     revalidatePath('/dashboard');
     return { success: true, message: 'Budget deleted successfully' };
   } catch (error) {
+    console.error('[deleteBudget]', error);
     return { success: false, message: 'Failed to delete budget' };
   }
 }
@@ -120,6 +122,7 @@ export async function toggleBudgetActive(budgetId: string, isActive: boolean) {
       message: `Budget ${isActive ? 'paused' : 'activated'} successfully`,
     };
   } catch (error) {
+    console.error('[toggleBudgetActive]', error);
     return { success: false, message: 'Failed to toggle budget' };
   }
 }

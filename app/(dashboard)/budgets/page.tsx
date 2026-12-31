@@ -41,6 +41,8 @@ function BudgetGridSkeleton() {
   );
 }
 
+export const metadata = { title: 'Budgets | Finance OS' };
+
 export default async function BudgetsPage() {
   const user = await getAuthenticatedUser();
 

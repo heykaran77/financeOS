@@ -20,7 +20,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LogOut } from 'lucide-react';
 import { sidebarItems } from '@/config/navigationItemsConfig';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import Logout from '@/components/common/logout';
 import { ThemeToggle } from '@/components/common/theme-toggle';
 import Logo from './logo';

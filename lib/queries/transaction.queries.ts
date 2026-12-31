@@ -4,8 +4,9 @@ import { eq, desc, and, gte, lte, sql, ilike, or } from 'drizzle-orm';
 
 // ─── Types ──────────────────────────────────────────────────────
 
-export const getTransactionsWithRelations = () =>
+export const getTransactionsWithRelations = (userId: string) =>
   db.query.transaction.findMany({
+    where: eq(transaction.userId, userId),
     with: {
       category: true,
       bankAccount: true,

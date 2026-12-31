@@ -32,7 +32,7 @@ export async function RecentTransactionsCard({
       </div>
 
       {/* Transaction list */}
-      <div className="mt-3 flex-1 overflow-y-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="mt-3 flex-1 [scrollbar-width:none] overflow-y-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         <RecentTransactionsList data={transactions} />
       </div>
     </CardFrame>

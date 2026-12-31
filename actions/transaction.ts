@@ -7,12 +7,11 @@ import {
   AddTransactionSchema,
   type AddTransactionSchemaType,
 } from '@/types/transactionSchema';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 
 export type CreateTransactionResult =
-  | { success: true; message: string }
-  | { success: false; message: string };
+  { success: true; message: string } | { success: false; message: string };
 
 export async function createTransaction(
   data: AddTransactionSchemaType,
@@ -69,6 +68,7 @@ export async function createTransaction(
         description: description || null,
         categoryId: categoryId || null,
         bankAccountId: finalBankAccountId,
+        transferToAccountId: type === 'transfer' ? toAccountId || null : null,
         paymentMethod: paymentMethod || null,
         source: source || null,
         isRecurring: false,
@@ -101,6 +101,10 @@ export async function createTransaction(
           );
         }
 
+        if (type === 'transfer' && !toAccountId) {
+          throw new Error('Destination account not found');
+        }
+
         // Block expenses/transfers that exceed balance (credit cards exempt)
         if (
           (type === 'expense' || type === 'transfer') &&
@@ -117,23 +121,14 @@ export async function createTransaction(
           );
         }
 
-        const currentBalance = parseFloat(account.balance);
-        let newBalance: number;
-
-        if (type === 'income') {
-          // Income → add to account
-          newBalance = currentBalance + amount;
-        } else if (type === 'expense') {
-          // Expense → deduct from account
-          newBalance = currentBalance - amount;
-        } else {
-          // Transfer → deduct from source account
-          newBalance = currentBalance - amount;
-        }
+        // Atomic balance update in SQL — keeps PostgreSQL numeric exact and
+        // avoids lost updates from concurrent read-modify-write.
+        const amountStr = amount.toFixed(2);
+        const delta = type === 'income' ? amountStr : `-${amountStr}`;
 
         await tx
           .update(bankAccount)
-          .set({ balance: newBalance.toFixed(2) })
+          .set({ balance: sql`${bankAccount.balance} + ${delta}` })
           .where(
             and(
               eq(bankAccount.id, finalBankAccountId),
@@ -143,31 +138,20 @@ export async function createTransaction(
 
         // For transfers, also credit the destination account
         if (type === 'transfer' && toAccountId) {
-          const [toAccount] = await tx
-            .select({ balance: bankAccount.balance })
-            .from(bankAccount)
+          const result = await tx
+            .update(bankAccount)
+            .set({ balance: sql`${bankAccount.balance} + ${amountStr}` })
             .where(
               and(
                 eq(bankAccount.id, toAccountId),
                 eq(bankAccount.userId, user.id),
               ),
             )
-            .limit(1);
+            .returning({ id: bankAccount.id });
 
-          if (!toAccount) {
+          if (result.length === 0) {
             throw new Error('Destination account not found');
           }
-
-          const toNewBalance = parseFloat(toAccount.balance) + amount;
-          await tx
-            .update(bankAccount)
-            .set({ balance: toNewBalance.toFixed(2) })
-            .where(
-              and(
-                eq(bankAccount.id, toAccountId),
-                eq(bankAccount.userId, user.id),
-              ),
-            );
         }
       }
     });
@@ -210,46 +194,38 @@ export async function deleteTransactions(
           throw new Error(`Transaction ${id} not found`);
         }
 
-        const amount = parseFloat(txn.amount);
+        const amountStr = parseFloat(txn.amount).toFixed(2);
 
-        // Reverse the balance change
+        // Reverse the balance change on the source account (atomic SQL)
         if (txn.bankAccountId) {
-          const [account] = await tx
-            .select({ balance: bankAccount.balance })
-            .from(bankAccount)
+          // expense/transfer debited the source → credit it back;
+          // income credited the source → debit it back.
+          const delta = txn.type === 'income' ? `-${amountStr}` : amountStr;
+
+          await tx
+            .update(bankAccount)
+            .set({ balance: sql`${bankAccount.balance} + ${delta}` })
             .where(
               and(
                 eq(bankAccount.id, txn.bankAccountId),
                 eq(bankAccount.userId, user.id),
               ),
-            )
-            .limit(1);
-
-          if (account) {
-            let newBalance = parseFloat(account.balance);
-            if (txn.type === 'expense') {
-              newBalance += amount;
-            } else if (txn.type === 'income') {
-              newBalance -= amount;
-            } else if (txn.type === 'transfer') {
-              newBalance += amount; // Add back to source
-            }
-
-            await tx
-              .update(bankAccount)
-              .set({ balance: newBalance.toFixed(2) })
-              .where(
-                and(
-                  eq(bankAccount.id, txn.bankAccountId),
-                  eq(bankAccount.userId, user.id),
-                ),
-              );
-          }
+            );
         }
 
-        // For transfers, also reverse destination account
-        // Note: The database schema currently doesn't store the `toAccountId`
-        // so we can only revert the balance on the source account (`bankAccountId`).
+        // For transfers, also reverse the destination account: the create
+        // credited it, so deleting must debit it back.
+        if (txn.type === 'transfer' && txn.transferToAccountId) {
+          await tx
+            .update(bankAccount)
+            .set({ balance: sql`${bankAccount.balance} - ${amountStr}` })
+            .where(
+              and(
+                eq(bankAccount.id, txn.transferToAccountId),
+                eq(bankAccount.userId, user.id),
+              ),
+            );
+        }
 
         // Finally, delete the transaction
         await tx

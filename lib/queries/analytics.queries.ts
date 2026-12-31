@@ -59,6 +59,7 @@ export async function getCategorySpends(
 
   const results = await db
     .select({
+      categoryId: category.id,
       categoryName: category.name,
       color: category.color,
       amount: sql<number>`SUM(${transaction.amount}::numeric)`,
@@ -72,10 +73,11 @@ export async function getCategorySpends(
         gte(transaction.date, startDate),
       ),
     )
-    .groupBy(category.name, category.color)
+    .groupBy(category.id, category.name, category.color)
     .orderBy(sql`SUM(${transaction.amount}::numeric) DESC`);
 
   return results.map((r) => ({
+    id: r.categoryId,
     category: r.categoryName,
     color: r.color,
     amount: Number(r.amount),

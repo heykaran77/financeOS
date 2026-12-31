@@ -2,7 +2,6 @@
 
 import { CardFrame } from '@/components/ui/card';
 import { AnimatedNumber } from '@/components/ui/animated-number';
-import { Badge } from '@/components/ui/badge';
 import {
   ACCOUNT_TYPE_LABELS,
   ACCOUNT_TYPE_ICONS,

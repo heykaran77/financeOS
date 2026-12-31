@@ -4,10 +4,6 @@ import Container from '../common/container';
 import X from '../svgs/X';
 import Github from '../svgs/Github';
 
-interface FooterProps {
-  className?: string;
-}
-
 const socialLinks: {
   label: string;
   icon: React.ReactNode;
@@ -25,7 +21,7 @@ const socialLinks: {
   },
 ];
 
-export default function Footer({ className }: FooterProps) {
+export default function Footer() {
   return (
     <Container className="pt-8 pb-44">
       <footer>

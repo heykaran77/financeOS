@@ -8,16 +8,7 @@ import {
   Tooltip,
   Legend,
 } from '@/components/evilcharts/charts/radial-chart';
-import { PolarAngleAxis } from 'recharts';
 import { ChartConfig } from '@/components/evilcharts/ui/chart';
-
-// Converts a display name to a CSS-safe slug for use in CSS custom properties
-function sanitizeKey(name: string) {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '');
-}
 
 type GoalData = {
   id: string;
@@ -40,8 +31,7 @@ export function GoalsProgressChart({
     const config: ChartConfig = {};
     data.forEach((goal, idx) => {
       const color = colors[idx % colors.length];
-      const key = sanitizeKey(goal.name);
-      config[key] = {
+      config[goal.id] = {
         label: `${goal.name} (${Math.round(goal.progress)}%)`,
         colors: {
           light: [color],
@@ -53,12 +43,10 @@ export function GoalsProgressChart({
   }, [data]);
 
   const chartData = useMemo(() => {
-    const realData = data.map((g) => ({
-      name: sanitizeKey(g.name),
+    return data.map((g) => ({
+      name: g.id,
       value: Math.round(Math.min(g.progress, 100)),
-      fill: `var(--color-${sanitizeKey(g.name)}-0)`,
     }));
-    return realData;
   }, [data]);
 
   return (
@@ -77,16 +65,11 @@ export function GoalsProgressChart({
             data={chartData}
             config={chartConfig}
             className="h-full w-full"
+            variant="full"
             innerRadius="50%"
             outerRadius="100%"
             nameKey="name"
           >
-            <PolarAngleAxis
-              type="number"
-              domain={[0, 100]}
-              angleAxisId={0}
-              tick={false}
-            />
             <Tooltip />
             <Legend isClickable />
             <RadialBar dataKey="value" showBackground isClickable />

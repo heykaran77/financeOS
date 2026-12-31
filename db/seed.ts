@@ -19,7 +19,7 @@ async function seed() {
   try {
     // 1. Bank Accounts
     console.log('Inserting Bank Accounts...');
-    const [checking, _savings, creditCard] = await db
+    const [checking, , creditCard] = await db
       .insert(bankAccount)
       .values([
         {
@@ -98,7 +98,7 @@ async function seed() {
 
     // 4. Recurring Transactions
     console.log('Inserting Recurring Transactions...');
-    const [netflixRec, _rentRec] = await db
+    const [netflixRec] = await db
       .insert(recurringTransaction)
       .values([
         {
